@@ -1,21 +1,23 @@
 # Process Manual
 
-An internal tool for building step-by-step process manuals (categories → processes → steps),
-each step with a screenshot and click-to-highlight annotations, exportable to a professionally
-styled PDF.
+A personal tool for building step-by-step process manuals (categories → processes → steps),
+each step with a screenshot and click-to-highlight annotations. Deployed on Netlify.
 
 ## Structure
 
-- `server/` — Express + TypeScript API, SQLite storage (`server/data/manualdocs.sqlite3`),
-  uploaded screenshots (`server/uploads/`), and PDF export (Playwright/Chromium).
-- `client/` — React + Vite frontend: sidebar tree (categories/processes), step editor with
-  drag-to-highlight annotations, PDF export buttons.
+- `netlify/functions/api.ts` — the API, wrapped for Netlify Functions.
+- `src/` — shared backend code: Express routes, the Netlify Blobs data layer, and the
+  print/PDF HTML template.
+- `client/` — React frontend: sidebar tree (categories/processes), step editor with
+  drag-to-highlight annotations, print/export buttons.
+
+Data (the whole manual tree, plus uploaded screenshots) is stored in **Netlify Blobs**, which
+is provisioned automatically for your site — no separate database to set up.
 
 ## First-time setup
 
 ```bash
-npm run install:all           # installs server + client dependencies
-npx playwright install chromium --prefix server   # downloads the browser used for PDF export
+npm run install:all      # installs root + client dependencies
 ```
 
 ## Running locally
@@ -24,25 +26,38 @@ npx playwright install chromium --prefix server   # downloads the browser used f
 npm run dev
 ```
 
-This starts the API on `http://localhost:4000` and the frontend on `http://localhost:5173`
-(the frontend dev server proxies `/api` and `/uploads` to the API). Open
-`http://localhost:5173` in a browser.
+This runs `netlify dev`, which starts the React frontend and the API function together behind
+one local URL (shown in the terminal, typically `http://localhost:8888`). Open that URL in a
+browser.
 
-## Data & backups
+> First time using the Netlify CLI on this machine? Run `netlify login` once beforehand.
 
-Everything you enter is stored in `server/data/manualdocs.sqlite3` plus the image files in
-`server/uploads/`. Back up both folders together (they're excluded from git via `.gitignore`
-since they're runtime data, not source code).
+## Deploying
 
-## Exporting
+1. `netlify link` (or connect this repo from the Netlify dashboard: **Add new site → Import an
+   existing project**, pick this repo/branch). Netlify reads `netlify.toml` automatically, so no
+   manual build settings are needed.
+2. Push to the connected branch, or run `netlify deploy --prod` to deploy directly from your
+   machine.
+3. That's it — Netlify Blobs is available to the site automatically once deployed, so data and
+   uploaded screenshots persist across deploys with no extra configuration.
+
+## Exporting to PDF
+
+There's no server-generated PDF — instead, each export button opens a print-styled page:
 
 - **Export process to PDF** — the currently open process only.
 - **PDF** button next to a category — that whole category.
 - **Export entire manual** — every category/process/step, with a cover page and table of
   contents.
 
-## Deploying beyond your own machine
+On that page, click **Print / Save as PDF** (or Ctrl/Cmd+P) and choose "Save as PDF" in the
+print dialog. This was a deliberate choice over generating PDFs on the server: running a
+headless browser inside a serverless function is slow to start and fragile to keep working, so
+the print dialog is the more reliable path for a personal tool like this.
 
-This currently runs as a plain Node app with no login — fine for a single machine on a trusted
-network. If you want it reachable by others (e.g. deployed to a server), it needs an auth layer
-added in front of it first; ask your development contact for that before exposing it publicly.
+## Backups
+
+Netlify Blobs is durable storage tied to your site, but it's still worth occasionally using
+**Export entire manual** to keep a PDF copy somewhere of your own (e.g. a synced folder), in
+case you ever need the content outside of Netlify.

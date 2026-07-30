@@ -3,53 +3,53 @@ import * as models from "../models";
 
 export const categoriesRouter = Router();
 
-categoriesRouter.get("/", (_req, res) => {
-  res.json(models.listCategories());
+categoriesRouter.get("/", async (_req, res) => {
+  res.json(await models.listCategories());
 });
 
-categoriesRouter.post("/", (req, res) => {
+categoriesRouter.post("/", async (req, res) => {
   const { name, description } = req.body ?? {};
   if (!name || typeof name !== "string") {
     return res.status(400).json({ error: "name is required" });
   }
-  res.status(201).json(models.createCategory(name, description ?? ""));
+  res.status(201).json(await models.createCategory(name, description ?? ""));
 });
 
-categoriesRouter.patch("/:id", (req, res) => {
+categoriesRouter.patch("/:id", async (req, res) => {
   const { name, description } = req.body ?? {};
-  const updated = models.updateCategory(req.params.id, { name, description });
+  const updated = await models.updateCategory(req.params.id, { name, description });
   if (!updated) return res.status(404).json({ error: "not found" });
   res.json(updated);
 });
 
-categoriesRouter.delete("/:id", (req, res) => {
-  const ok = models.deleteCategory(req.params.id);
+categoriesRouter.delete("/:id", async (req, res) => {
+  const ok = await models.deleteCategory(req.params.id);
   if (!ok) return res.status(404).json({ error: "not found" });
   res.status(204).end();
 });
 
-categoriesRouter.post("/reorder", (req, res) => {
+categoriesRouter.post("/reorder", async (req, res) => {
   const { orderedIds } = req.body ?? {};
   if (!Array.isArray(orderedIds)) return res.status(400).json({ error: "orderedIds must be an array" });
-  models.reorderCategories(orderedIds);
+  await models.reorderCategories(orderedIds);
   res.status(204).end();
 });
 
-categoriesRouter.get("/:categoryId/processes", (req, res) => {
-  res.json(models.listProcesses(req.params.categoryId));
+categoriesRouter.get("/:categoryId/processes", async (req, res) => {
+  res.json(await models.listProcesses(req.params.categoryId));
 });
 
-categoriesRouter.post("/:categoryId/processes", (req, res) => {
+categoriesRouter.post("/:categoryId/processes", async (req, res) => {
   const { name, description } = req.body ?? {};
   if (!name || typeof name !== "string") {
     return res.status(400).json({ error: "name is required" });
   }
-  res.status(201).json(models.createProcess(req.params.categoryId, name, description ?? ""));
+  res.status(201).json(await models.createProcess(req.params.categoryId, name, description ?? ""));
 });
 
-categoriesRouter.post("/:categoryId/processes/reorder", (req, res) => {
+categoriesRouter.post("/:categoryId/processes/reorder", async (req, res) => {
   const { orderedIds } = req.body ?? {};
   if (!Array.isArray(orderedIds)) return res.status(400).json({ error: "orderedIds must be an array" });
-  models.reorderProcesses(req.params.categoryId, orderedIds);
+  await models.reorderProcesses(req.params.categoryId, orderedIds);
   res.status(204).end();
 });

@@ -38,10 +38,6 @@ export interface Step {
   updated_at: string;
 }
 
-export interface StepRow extends Omit<Step, "annotations"> {
-  annotations: string;
-}
-
 export interface ManualTree {
   categories: (Category & {
     processes: (Process & { steps: Step[] })[];

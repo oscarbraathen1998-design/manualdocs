@@ -1,0 +1,18 @@
+[build]
+  command = "npm run build --prefix client"
+  publish = "client/dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+
+[dev]
+  command = "npm run dev --prefix client"
+  targetPort = 5173
+  publish = "client/dist"
+  autoLaunch = false

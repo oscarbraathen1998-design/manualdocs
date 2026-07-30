@@ -64,9 +64,9 @@ export const api = {
   },
   deleteStepImage: (id: string) => request<Step>(`/api/steps/${id}/image`, { method: "DELETE" }),
 
-  exportAllUrl: () => `/api/export/all`,
-  exportCategoryUrl: (id: string) => `/api/export/category/${id}`,
-  exportProcessUrl: (id: string) => `/api/export/process/${id}`,
+  exportAllUrl: () => `/api/print/all`,
+  exportCategoryUrl: (id: string) => `/api/print/category/${id}`,
+  exportProcessUrl: (id: string) => `/api/print/process/${id}`,
 };
 
 export type { Annotation };

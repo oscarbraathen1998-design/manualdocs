@@ -17,7 +17,7 @@ const textToHtml = (value: string) =>
     .map((para) => `<p>${para.replace(/\n/g, "<br/>")}</p>`)
     .join("");
 
-function renderStep(step: Step, imageDataUri: string | null, index: number): string {
+function renderStep(step: Step, index: number): string {
   const annotationsHtml = (step.annotations ?? [])
     .map(
       (a) => `
@@ -27,9 +27,9 @@ function renderStep(step: Step, imageDataUri: string | null, index: number): str
     )
     .join("");
 
-  const imageHtml = imageDataUri
+  const imageHtml = step.image_path
     ? `<div class="step-image-wrap">
-         <img src="${imageDataUri}" class="step-image" />
+         <img src="${escapeHtml(step.image_path)}" class="step-image" />
          ${annotationsHtml}
        </div>`
     : "";
@@ -45,10 +45,8 @@ function renderStep(step: Step, imageDataUri: string | null, index: number): str
     </section>`;
 }
 
-function renderProcess(process: Process & { steps: Step[] }, images: Map<string, string>, categoryName: string): string {
-  const stepsHtml = process.steps
-    .map((step, i) => renderStep(step, step.image_path ? images.get(step.image_path) ?? null : null, i))
-    .join("");
+function renderProcess(process: Process & { steps: Step[] }, categoryName: string): string {
+  const stepsHtml = process.steps.map((step, i) => renderStep(step, i)).join("");
 
   return `
     <article class="process" id="process-${process.id}">
@@ -63,10 +61,9 @@ export function renderManualHtml(params: {
   title: string;
   subtitle?: string;
   categories: ExportCategory[];
-  images: Map<string, string>;
   generatedAt: string;
 }): string {
-  const { title, subtitle, categories, images, generatedAt } = params;
+  const { title, subtitle, categories, generatedAt } = params;
 
   const tocHtml = categories
     .map((category) => {
@@ -79,7 +76,7 @@ export function renderManualHtml(params: {
 
   const bodyHtml = categories
     .map((category) => {
-      const processesHtml = category.processes.map((p) => renderProcess(p, images, category.name)).join("");
+      const processesHtml = category.processes.map((p) => renderProcess(p, category.name)).join("");
       return `
         <section class="category" id="category-${category.id}">
           <div class="category-divider">
@@ -291,20 +288,69 @@ export function renderManualHtml(params: {
     font-style: italic;
     font-size: 10pt;
   }
+  .print-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #10151f;
+    color: white;
+    padding: 12px 20px;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+  }
+  .print-toolbar button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .print-toolbar button:hover {
+    background: #1d4ed8;
+  }
+  .print-toolbar span {
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  @media print {
+    .print-toolbar { display: none; }
+  }
+  @media screen {
+    body { background: #e5e7eb; }
+    .page-inner {
+      max-width: 840px;
+      margin: 24px auto 60px;
+      background: white;
+      padding: 40px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+      border-radius: 6px;
+    }
+  }
 </style>
 </head>
 <body>
-  <div class="cover">
-    <div class="cover-eyebrow">Process Manual</div>
-    <h1 class="cover-title">${escapeHtml(title)}</h1>
-    ${subtitle ? `<p class="cover-subtitle">${escapeHtml(subtitle)}</p>` : ""}
-    <div class="cover-meta">Generated ${escapeHtml(generatedAt)}</div>
+  <div class="print-toolbar">
+    <span>Ready to save this as a PDF?</span>
+    <button onclick="window.print()">Print / Save as PDF</button>
   </div>
-  <div class="toc">
-    <h2>Contents</h2>
-    <ul>${tocHtml}</ul>
+  <div class="page-inner">
+    <div class="cover">
+      <div class="cover-eyebrow">Process Manual</div>
+      <h1 class="cover-title">${escapeHtml(title)}</h1>
+      ${subtitle ? `<p class="cover-subtitle">${escapeHtml(subtitle)}</p>` : ""}
+      <div class="cover-meta">Generated ${escapeHtml(generatedAt)}</div>
+    </div>
+    <div class="toc">
+      <h2>Contents</h2>
+      <ul>${tocHtml}</ul>
+    </div>
+    ${bodyHtml}
   </div>
-  ${bodyHtml}
 </body>
 </html>`;
 }
